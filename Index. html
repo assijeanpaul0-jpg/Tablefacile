@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TableFacile – La plateforme des restaurants</title>
+<style>
+:root{--bg:#fffaf5;--surface:#fff;--text:#2b1d14;--muted:#6f5d52;--accent:#d9480f;--accent-t:#fff;--line:#ecdccf;--ok:#2b8a3e;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1410;--surface:#261c16;--text:#f6ebe2;--muted:#b9a698;--accent:#ff8a4c;--accent-t:#1b1410;--line:#3a2c23;--ok:#69db7c;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:960px;margin:0 auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:18px 0}
+.logo{font-weight:800;font-size:1.25rem}.logo span{color:var(--accent)}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-t);border:0;border-radius:10px;padding:11px 18px;font:600 1rem system-ui,sans-serif;cursor:pointer}
+.btn.o{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+h1{font-size:clamp(1.9rem,6vw,3rem);line-height:1.15;margin:30px 0 12px;letter-spacing:-.02em}
+.sub{font-size:1.1rem;color:var(--muted);max-width:560px;margin:0 0 20px}
+h2{font-size:1.5rem;margin:44px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card,form{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+form,.stack{display:grid;gap:12px}
+.card b{display:block;margin-bottom:4px}.card p{margin:0;color:var(--muted);font-size:.95rem}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{font-size:.9rem;font-weight:600;display:grid;gap:4px}
+input,select{font:inherit;padding:11px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text);width:100%}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.msg{min-height:1.4em;font-weight:600}.msg.ok{color:var(--ok)}.msg.err{color:#e03131}
+.list{display:grid;gap:10px}
+.r{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tag{font-size:.8rem;border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--muted)}
+.muted{color:var(--muted);font-size:.9rem}
+.empty{color:var(--muted);padding:10px 0}
+footer{margin:50px 0 30px;color:var(--muted);font-size:.9rem;text-align:center}
+</style>
+</head>
+<body>
+<div class="w">
+<header>
+  <div class="logo">Table<span>Facile</span></div>
+  <div class="muted" id="who"></div>
+  <div><button class="btn" id="btnLogin">Connexion</button><button class="btn o" id="btnLogout" hidden>Se déconnecter</button></div>
+</header>
+
+<h1>Tout ce dont votre restaurant a besoin, au même endroit.</h1>
+<p class="sub">Réservations, menu en ligne et commandes : inscrivez-vous en 2 minutes.</p>
+
+<section id="auth" hidden>
+<form id="af">
+  <b>Connexion restaurateur</b>
+  <div class="f2">
+    <label>E-mail<input id="ae" type="email" autocomplete="email" required></label>
+    <label>Mot de passe (8 caractères minimum)<input id="ap" type="password" autocomplete="current-password" minlength="8" required></label>
+  </div>
+  <div class="f2"><button type="button" class="btn" id="bIn">Se connecter</button><button type="button" class="btn o" id="bUp">Créer un compte</button></div>
+  <div class="msg" id="am" role="status"></div>
+</form>
+</section>
+
+<section id="reg" hidden>
+<h2>Inscrire mon restaurant</h2>
+<form id="rgf">
+  <div class="f2"><label>Nom du restaurant<input id="gn" maxlength="80"></label><label>Ville<input id="gv" maxlength="60"></label></div>
+  <div class="f2">
+    <label>Type de cuisine<select id="gc"><option>Française</option><option>Italienne</option><option>Africaine</option><option>Asiatique</option><option>Libanaise</option><option>Fast-food</option><option>Autre</option></select></label>
+    <label>Téléphone<input id="gt" type="tel" maxlength="30"></label>
+  </div>
+  <button type="button" class="btn" id="gb">Créer mon restaurant</button><div class="msg" id="gm" role="status"></div>
+</form>
+</section>
+
+<section id="espace" hidden>
+<h2>Mon espace restaurateur</h2>
+<div class="card stack">
+  <b id="eNom"></b>
+  <div class="r"><span id="eP"></span><button class="btn" id="eU">Passer en Pro</button></div>
+  <label>Horaires d’ouverture<input id="eH" maxlength="80" placeholder="Mar–Dim 12h–14h30, 19h–22h30"></label>
+  <button class="btn o" id="eHs">Enregistrer les horaires</button>
+  <div class="f2"><label>Plat<input id="mN" maxlength="60"></label><label>Prix<input id="mP" maxlength="12" placeholder="12 €"></label></div>
+  <button class="btn o" id="mA">Ajouter au menu</button>
+  <div id="eM" class="list"></div>
+  <div class="msg" id="eMsg" role="status"></div>
+  <div class="r"><b>Commandes reçues</b><button class="btn o" id="eRef">Actualiser</button></div>
+  <div id="eO" class="list"></div>
+  <b>Réservations reçues</b><div id="eR" class="list"></div>
+</div>
+</section>
+
+<h2>Restaurants inscrits</h2>
+<div class="list" id="list"><div class="empty">Chargement…</div></div>
+
+<h2>Réserver une table</h2>
+<form onsubmit="return false">
+  <label>Restaurant<select id="rr"></select></label>
+  <div class="f2"><label>Votre nom<input id="rn" maxlength="60"></label><label>Date et heure<input id="rd" type="datetime-local"></label><label>Personnes<input id="rp" type="number" min="1" max="20" value="2"></label></div>
+  <button type="button" class="btn" id="rb">Réserver</button><div class="msg" id="rm" role="status"></div>
+</form>
+
+<h2>Commander en ligne</h2>
+<form onsubmit="return false">
+  <div class="f2"><label>Restaurant<select id="or"></select></label><label>Mode<select id="oMode"><option>À emporter</option><option>Livraison</option></select></label></div>
+  <div id="oM" class="list"></div>
+  <label>Votre nom<input id="on" maxlength="60"></label>
+  <button type="button" class="btn" id="ob">Envoyer la commande</button><div class="msg" id="oMsg" role="status"></div>
+</form>
+
+<footer>
+  <nav aria-label="Informations légales" style="display:flex;gap:6px 16px;flex-wrap:wrap;justify-content:center;margin-bottom:8px">
+    <a href="legal.html#mentions" style="color:inherit">Mentions légales</a>
+    <a href="legal.html#cgu" style="color:inherit">CGU</a>
+    <a href="legal.html#cgv" style="color:inherit">CGV</a>
+    <a href="legal.html#confidentialite" style="color:inherit">Confidentialité</a>
+  </nav>
+  © 2026 TableFacile
+</footer>
+</div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.109.0/+esm';
+
+// À REMPLIR : Supabase > Project Settings > API (clé publishable uniquement, jamais la clé secrète)
+const sb = createClient('https://irpzlzbogkojfwsxqvcl.supabase.co', 'sb_publishable_hz871npV5dCL2KgZsvgFXw_M0OMgvO8');
+
+const $ = (i) => document.getElementById(i);
+const ok = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
+const say = (id, t, c = '') => { const m = $(id); m.textContent = t; m.className = 'msg ' + c; };
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const row = (left, right) => { const d = el('div', null, 'r'); d.appendChild(el('span', left)); if (right) d.appendChild(right); return d; };
+const btn = (text, fn) => { const b = el('button', text, 'btn o'); b.type = 'button'; b.onclick = fn; return b; };
+const clear = (n) => { n.textContent = ''; return n; };
+
+let user = null, mine = null, restos = [], menuSig = '';
+
+/* ---------- Affichage ---------- */
+function ui() {
+  $('btnLogin').hidden = !!user; $('btnLogout').hidden = !user;
+  $('who').textContent = user ? user.email : '';
+  $('reg').hidden = !user || !!mine; $('espace').hidden = !mine;
+  if (user) $('auth').hidden = true;
+}
+
+function renderList() {
+  const l = clear($('list'));
+  if (!restos.length) { l.appendChild(el('div', 'Aucun restaurant pour l’instant.', 'empty')); return; }
+  restos.forEach((r) => {
+    const left = el('div'); left.appendChild(el('b', r.nom));
+    left.appendChild(el('div', r.ville + ' · ' + r.cuisine, 'muted'));
+    if (r.horaires) left.appendChild(el('div', '🕒 ' + r.horaires, 'muted'));
+    (r.menu || []).forEach((m) => left.appendChild(el('div', '• ' + m.nom + ' — ' + m.prix, 'muted')));
+    const d = el('div', null, 'r'); d.appendChild(left); d.appendChild(el('span', r.plan, 'tag')); l.appendChild(d);
+  });
+}
+
+function fillSelects() {
+  ['rr', 'or'].forEach((id) => {
+    const s = $(id), v = s.value; clear(s);
+    restos.forEach((r) => { const o = el('option', r.nom + ' (' + r.ville + ')'); o.value = r.id; s.appendChild(o); });
+    if (v) s.value = v;
+  });
+}
+
+function fillMenu() {
+  const r = restos.find((x) => x.id === $('or').value);
+  const sig = (r ? r.id : '') + JSON.stringify(r && r.menu || []);
+  if (sig === menuSig) return; menuSig = sig;
+  const b = clear($('oM'));
+  if (!r || !(r.menu || []).length) { b.appendChild(el('div', 'Ce restaurant n’a pas encore publié de menu.', 'empty')); return; }
+  r.menu.forEach((x, i) => {
+    const q = el('input'); q.type = 'number'; q.min = 0; q.max = 20; q.value = 0; q.style.width = '80px'; q.dataset.i = i;
+    b.appendChild(row(x.nom + ' — ' + x.prix, q));
+  });
+}
+
+function renderEspace() {
+  ui(); if (!mine) return;
+  $('eNom').textContent = mine.nom + ' · ' + mine.ville;
+  $('eP').textContent = 'Formule actuelle : ' + mine.plan;
+  $('eU').hidden = mine.plan === 'Pro';
+  if (!$('eH').dataset.d) { $('eH').value = mine.horaires || ''; $('eH').dataset.d = '1'; }
+  const m = clear($('eM'));
+  (mine.menu || []).forEach((x, i) => m.appendChild(row(x.nom + ' — ' + x.prix, btn('Retirer', async () => {
+    const n = mine.menu.slice(); n.splice(i, 1); await saveMine({ menu: n });
+  }))));
+}
+
+/* ---------- Données ---------- */
+async function loadRestos() {
+  try {
+    restos = ok(await sb.from('restaurants').select('id,nom,ville,cuisine,horaires,menu,plan').order('created_at', { ascending: false }));
+    renderList(); fillSelects(); fillMenu();
+  } catch (e) { clear($('list')).appendChild(el('div', 'Chargement impossible : ' + e.message, 'empty')); }
+}
+
+async function loadMine() {
+  try {
+    mine = user ? ok(await sb.from('restaurants').select('*').eq('owner', user.id).maybeSingle()) : null;
+  } catch (e) { mine = null; }
+  renderEspace(); await loadInbox();
+}
+
+async function saveMine(patch) {
+  try {
+    mine = ok(await sb.from('restaurants').update(patch).eq('id', mine.id).select().single());
+    renderEspace(); say('eMsg', 'Enregistré.', 'ok'); await loadRestos();
+  } catch (e) { say('eMsg', e.message, 'err'); }
+}
+
+async function loadInbox() {
+  if (!mine) return;
+  try {
+    const os = ok(await sb.from('orders').select('*').eq('restaurant_id', mine.id).order('created_at', { ascending: false }));
+    const lo = clear($('eO'));
+    if (!os.length) lo.appendChild(el('div', 'Aucune commande pour l’instant.', 'empty'));
+    os.forEach((o) => {
+      const txt = o.client_nom + ' · ' + o.mode + ' · ' + o.items.map((i) => i.q + '× ' + i.nom).join(', ');
+      const next = o.statut === 'Nouvelle' ? 'Prête' : (o.statut === 'Prête' ? 'Terminée' : null);
+      const right = next ? btn('Marquer ' + next.toLowerCase(), async () => {
+        try { ok(await sb.from('orders').update({ statut: next }).eq('id', o.id)); loadInbox(); } catch (e) { say('eMsg', e.message, 'err'); }
+      }) : el('span', o.statut, 'tag');
+      lo.appendChild(row(txt, right));
+    });
+    const rs = ok(await sb.from('reservations').select('*').eq('restaurant_id', mine.id).order('quand'));
+    const lr = clear($('eR'));
+    if (!rs.length) lr.appendChild(el('div', 'Aucune réservation pour l’instant.', 'empty'));
+    rs.forEach((r) => lr.appendChild(row(r.client_nom + ' · ' + r.personnes + ' pers.', el('span', new Date(r.quand).toLocaleString('fr-FR'), 'tag'))));
+  } catch (e) { say('eMsg', e.message, 'err'); }
+}
+
+/* ---------- Connexion ---------- */
+$('btnLogin').onclick = () => { $('auth').hidden = false; $('ae').focus(); };
+$('btnLogout').onclick = async () => { await sb.auth.signOut(); };
+$('bIn').onclick = async () => {
+  try { ok(await sb.auth.signInWithPassword({ email: $('ae').value.trim(), password: $('ap').value })); say('am', ''); }
+  catch (e) { say('am', 'Connexion impossible : ' + e.message, 'err'); }
+};
+$('bUp').onclick = async () => {
+  const email = $('ae').value.trim(), password = $('ap').value;
+  if (password.length < 8) { say('am', 'Mot de passe : 8 caractères minimum.', 'err'); return; }
+  try { ok(await sb.auth.signUp({ email, password })); say('am', 'Compte créé. Vérifiez votre e-mail pour confirmer, puis connectez-vous.', 'ok'); }
+  catch (e) { say('am', e.message, 'err'); }
+};
+sb.auth.onAuthStateChange((_e, s) => { user = s ? s.user : null; mine = null; $('eH').dataset.d = ''; ui(); loadMine(); });
+
+/* ---------- Actions ---------- */
+$('gb').onclick = async () => {
+  const nom = $('gn').value.trim(), ville = $('gv').value.trim();
+  if (!nom || !ville) { say('gm', 'Indiquez le nom et la ville.', 'err'); return; }
+  try {
+    const r = ok(await sb.from('restaurants').insert({ nom, ville, cuisine: $('gc').value }).select().single());
+    ok(await sb.from('restaurant_contacts').insert({ restaurant_id: r.id, email: user.email, tel: $('gt').value.trim() || null }));
+    say('gm', 'Restaurant créé !', 'ok'); await loadMine(); await loadRestos();
+  } catch (e) { say('gm', e.message, 'err'); }
+};
+$('eHs').onclick = () => saveMine({ horaires: $('eH').value.trim() });
+$('mA').onclick = () => {
+  const n = $('mN').value.trim(), p = $('mP').value.trim();
+  if (!n || (mine.menu || []).length >= 30) return;
+  saveMine({ menu: (mine.menu || []).concat([{ nom: n, prix: p }]) }); $('mN').value = ''; $('mP').value = '';
+};
+$('eRef').onclick = loadInbox;
+$('eU').onclick = async () => {
+  $('eU').disabled = true;
+  try {
+    const { data, error } = await sb.functions.invoke('create-checkout');
+    if (error) throw error;
+    if (data.error) throw new Error(data.error);
+    location.href = data.url; // page de paiement sécurisée Stripe
+  } catch (e) { say('eMsg', 'Paiement indisponible : ' + e.message, 'err'); $('eU').disabled = false; }
+};
+if (new URLSearchParams(location.search).get('pro') === 'ok') {
+  setTimeout(() => { say('eMsg', 'Merci ! Votre formule Pro s’active dans quelques secondes.', 'ok'); loadMine(); }, 3000);
+}
+$('or').onchange = fillMenu;
+
+$('rb').onclick = async () => {
+  const id = $('rr').value, nom = $('rn').value.trim(), q = $('rd').value;
+  if (!id || !nom || !q) { say('rm', 'Choisissez un restaurant, votre nom et une date.', 'err'); return; }
+  try {
+    ok(await sb.from('reservations').insert({ restaurant_id: id, client_nom: nom, quand: new Date(q).toISOString(), personnes: Math.min(Math.max(parseInt($('rp').value, 10) || 2, 1), 20) }));
+    say('rm', 'Réservation envoyée !', 'ok'); $('rn').value = '';
+  } catch (e) { say('rm', 'Envoi impossible : ' + e.message, 'err'); }
+};
+
+$('ob').onclick = async () => {
+  const r = restos.find((x) => x.id === $('or').value), nom = $('on').value.trim(), items = [];
+  document.querySelectorAll('#oM input').forEach((q) => {
+    const n = parseInt(q.value, 10) || 0, it = r && r.menu[q.dataset.i];
+    if (n > 0 && it) items.push({ nom: it.nom, prix: it.prix, q: Math.min(n, 20) });
+  });
+  if (!r || !nom || !items.length) { say('oMsg', 'Choisissez des plats et indiquez votre nom.', 'err'); return; }
+  try {
+    ok(await sb.from('orders').insert({ restaurant_id: r.id, client_nom: nom, mode: $('oMode').value, items }));
+    say('oMsg', 'Commande envoyée au restaurant !', 'ok');
+    document.querySelectorAll('#oM input').forEach((q) => { q.value = 0; });
+  } catch (e) { say('oMsg', 'Envoi impossible : ' + e.message, 'err'); }
+};
+
+/* ---------- Démarrage ---------- */
+loadRestos();
+setInterval(() => { if (mine) loadInbox(); }, 20000);
+</script>
+</body>
+</html>
